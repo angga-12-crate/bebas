@@ -1,0 +1,667 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SekolahAbsenKu - Aplikasi Absensi Sekolah</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
+        
+        * {
+            font-family: 'Poppins', sans-serif;
+        }
+        
+        .gradient-bg {
+            background: linear-gradient(135deg, #3b82f6 0%, #1e40af 100%);
+        }
+        
+        .card-shadow {
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #3b82f6, #1e40af);
+            transition: all 0.3s ease;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(59, 130, 246, 0.3);
+        }
+        
+        .attendance-card {
+            transition: all 0.3s ease;
+        }
+        
+        .attendance-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.15);
+        }
+        
+        .hidden {
+            display: none;
+        }
+        
+        .animate-bounce-slow {
+            animation: bounce 2s infinite;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .fade-in {
+            animation: fadeIn 0.5s ease-out;
+        }
+    </style>
+</head>
+<body class="bg-gray-50 min-h-screen">
+    <!-- Login Page -->
+    <div id="loginPage" class="min-h-screen gradient-bg flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl card-shadow p-8 w-full max-w-md fade-in">
+            <div class="text-center mb-8">
+                <div class="bg-blue-100 w-20 h-20 rounded-full flex items-center justify-center mx-auto mb-4">
+                    <i class="fas fa-graduation-cap text-3xl text-blue-600"></i>
+                </div>
+                <h1 class="text-3xl font-bold text-gray-800 mb-2">SekolahAbsenKu</h1>
+                <p class="text-gray-600">Sistem Absensi Sekolah Digital</p>
+            </div>
+            
+            <form id="loginForm" class="space-y-6">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Pilih Role</label>
+                    <select id="userRole" class="w-full p-4 border-2 border-gray-200 rounded-xl focus:border-blue-500 focus:outline-none text-lg">
+                        <option value="">Pilih sebagai...</option>
+                        <option value="siswa">👨‍🎓 Siswa</option>
+                        <option value="guru">👩‍🏫 Guru</option>
+                        <option value="admin">👨‍💼 Admin Sekolah</option>
+                    </select>
+                </div>
+                
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Username/NIS/NIP</label>
+                    <input type="text" id="username" class="w-full p-4 border-2 border-gray-200 rounded-xl focus:border-blue-500 focus:outline-none text-lg" placeholder="Masukkan username">
+                </div>
+                
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Password</label>
+                    <input type="password" id="password" class="w-full p-4 border-2 border-gray-200 rounded-xl focus:border-blue-500 focus:outline-none text-lg" placeholder="Masukkan password">
+                </div>
+                
+                <button type="submit" class="w-full btn-primary text-white py-4 rounded-xl font-semibold text-lg">
+                    <i class="fas fa-sign-in-alt mr-2"></i>Masuk
+                </button>
+            </form>
+            
+            <div class="mt-6 text-center">
+                <a href="#" class="text-blue-600 hover:underline text-sm">Lupa Password?</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Student Dashboard -->
+    <div id="studentDashboard" class="hidden min-h-screen bg-gray-50">
+        <!-- Header -->
+        <header class="gradient-bg text-white p-4 shadow-lg">
+            <div class="container mx-auto flex justify-between items-center">
+                <div class="flex items-center space-x-3">
+                    <i class="fas fa-graduation-cap text-2xl"></i>
+                    <h1 class="text-xl font-bold">SekolahAbsenKu</h1>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <span class="text-sm">Halo, <span id="studentName">Angga</span></span>
+                    <button onclick="logout()" class="bg-white bg-opacity-20 px-4 py-2 rounded-lg hover:bg-opacity-30 transition">
+                        <i class="fas fa-sign-out-alt"></i>
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <div class="container mx-auto p-4 space-y-6">
+            <!-- Quick Actions -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div class="attendance-card bg-white rounded-2xl p-6 card-shadow">
+                    <div class="text-center">
+                        <div class="bg-green-100 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4">
+                            <i class="fas fa-clock text-2xl text-green-600"></i>
+                        </div>
+                        <h3 class="text-lg font-semibold mb-4">Absen Masuk</h3>
+                        <button onclick="absenMasuk()" class="bg-green-500 hover:bg-green-600 text-white px-8 py-3 rounded-xl font-semibold transition">
+                            <i class="fas fa-check mr-2"></i>Absen Masuk
+                        </button>
+                        <p class="text-sm text-gray-500 mt-2">Waktu: <span id="currentTime">06:45</span></p>
+                    </div>
+                </div>
+
+                <div class="attendance-card bg-white rounded-2xl p-6 card-shadow">
+                    <div class="text-center">
+                        <div class="bg-orange-100 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4">
+                            <i class="fas fa-home text-2xl text-orange-600"></i>
+                        </div>
+                        <h3 class="text-lg font-semibold mb-4">Absen Pulang</h3>
+                        <button onclick="absenPulang()" class="bg-orange-500 hover:bg-orange-600 text-white px-8 py-3 rounded-xl font-semibold transition">
+                            <i class="fas fa-sign-out-alt mr-2"></i>Absen Pulang
+                        </button>
+                        <p class="text-sm text-gray-500 mt-2">Waktu: <span id="currentTimeOut">17:00</span></p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Status Hari Ini -->
+            <div class="bg-white rounded-2xl p-6 card-shadow">
+                <h3 class="text-lg font-semibold mb-4 flex items-center">
+                    <i class="fas fa-calendar-day text-blue-600 mr-2"></i>Status Kehadiran Hari Ini
+                </h3>
+                <div id="todayStatus" class="flex items-center space-x-4 p-4 bg-gray-50 rounded-xl">
+                    <div class="w-4 h-4 bg-gray-400 rounded-full"></div>
+                    <span class="text-gray-600">Belum absen</span>
+                </div>
+            </div>
+
+            <!-- Kalender & Riwayat -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <div class="bg-white rounded-2xl p-6 card-shadow">
+                    <h3 class="text-lg font-semibold mb-4 flex items-center">
+                        <i class="fas fa-calendar text-blue-600 mr-2"></i>Kalender Kehadiran
+                    </h3>
+                    <div class="grid grid-cols-7 gap-2 text-center text-sm">
+                        <div class="font-semibold text-gray-600 p-2">Sen</div>
+                        <div class="font-semibold text-gray-600 p-2">Sel</div>
+                        <div class="font-semibold text-gray-600 p-2">Rab</div>
+                        <div class="font-semibold text-gray-600 p-2">Kam</div>
+                        <div class="font-semibold text-gray-600 p-2">Jum</div>
+                        <div class="font-semibold text-gray-600 p-2">Sab</div>
+                        <div class="font-semibold text-gray-600 p-2">Min</div>
+                        
+                        <!-- Calendar days with attendance status -->
+                        <div class="p-2 bg-green-100 text-green-800 rounded">1</div>
+                        <div class="p-2 bg-green-100 text-green-800 rounded">2</div>
+                        <div class="p-2 bg-red-100 text-red-800 rounded">3</div>
+                        <div class="p-2 bg-yellow-100 text-yellow-800 rounded">4</div>
+                        <div class="p-2 bg-green-100 text-green-800 rounded">5</div>
+                        <div class="p-2 bg-gray-100 text-gray-400 rounded">6</div>
+                        <div class="p-2 bg-gray-100 text-gray-400 rounded">7</div>
+                    </div>
+                    <div class="mt-4 flex justify-center space-x-4 text-xs">
+                        <div class="flex items-center"><div class="w-3 h-3 bg-green-100 rounded mr-1"></div>Hadir</div>
+                        <div class="flex items-center"><div class="w-3 h-3 bg-red-100 rounded mr-1"></div>Alpha</div>
+                        <div class="flex items-center"><div class="w-3 h-3 bg-yellow-100 rounded mr-1"></div>Izin</div>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-2xl p-6 card-shadow">
+                    <h3 class="text-lg font-semibold mb-4 flex items-center">
+                        <i class="fas fa-history text-blue-600 mr-2"></i>Riwayat Absensi
+                    </h3>
+                    <div class="space-y-3">
+                        <div class="flex justify-between items-center p-3 bg-green-50 rounded-lg">
+                            <div>
+                                <p class="font-medium">Senin, 11 Agus 2025</p>
+                                <p class="text-sm text-gray-600">Masuk: 06:45 | Pulang: 17:00</p>
+                            </div>
+                            <span class="bg-green-100 text-green-800 px-3 py-1 rounded-full text-sm">Hadir</span>
+                        </div>
+                        <div class="flex justify-between items-center p-3 bg-yellow-50 rounded-lg">
+                            <div>
+                                <p class="font-medium">Jumat, 22 Agus 2025</p>
+                                <p class="text-sm text-gray-600">Sakit</p>
+                            </div>
+                            <span class="bg-yellow-100 text-yellow-800 px-3 py-1 rounded-full text-sm">Izin</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Bottom Navigation -->
+        <nav class="fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200 p-4">
+            <div class="flex justify-around">
+                <button class="flex flex-col items-center text-blue-600">
+                    <i class="fas fa-home text-xl mb-1"></i>
+                    <span class="text-xs">Beranda</span>
+                </button>
+                <button class="flex flex-col items-center text-gray-400">
+                    <i class="fas fa-calendar text-xl mb-1"></i>
+                    <span class="text-xs">Kalender</span>
+                </button>
+                <button class="flex flex-col items-center text-gray-400">
+                    <i class="fas fa-question-circle text-xl mb-1"></i>
+                    <span class="text-xs">Bantuan</span>
+                </button>
+                <button class="flex flex-col items-center text-gray-400">
+                    <i class="fas fa-user text-xl mb-1"></i>
+                    <span class="text-xs">Profil</span>
+                </button>
+            </div>
+        </nav>
+    </div>
+
+    <!-- Teacher Dashboard -->
+    <div id="teacherDashboard" class="hidden min-h-screen bg-gray-50">
+        <!-- Header -->
+        <header class="gradient-bg text-white p-4 shadow-lg">
+            <div class="container mx-auto flex justify-between items-center">
+                <div class="flex items-center space-x-3">
+                    <i class="fas fa-chalkboard-teacher text-2xl"></i>
+                    <h1 class="text-xl font-bold">SekolahAbsenKu - Guru</h1>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <span class="text-sm">Halo, <span id="teacherName">Bu Maya</span></span>
+                    <button onclick="logout()" class="bg-white bg-opacity-20 px-4 py-2 rounded-lg hover:bg-opacity-30 transition">
+                        <i class="fas fa-sign-out-alt"></i>
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <div class="container mx-auto p-4 space-y-6">
+            <!-- Class Selection -->
+            <div class="bg-white rounded-2xl p-6 card-shadow">
+                <h3 class="text-lg font-semibold mb-4 flex items-center">
+                    <i class="fas fa-users text-blue-600 mr-2"></i>Pilih Kelas
+                </h3>
+                <select id="classSelect" onchange="loadStudents()" class="w-full p-3 border-2 border-gray-200 rounded-xl focus:border-blue-500 focus:outline-none">
+                    <option value="">Pilih Kelas...</option>
+                    <option value="XII SIJA B">KELAS XII SIJA B</option>
+                </select>
+            </div>
+
+            <!-- Student List -->
+            <div id="studentList" class="bg-white rounded-2xl p-6 card-shadow hidden">
+                <div class="flex justify-between items-center mb-4">
+                    <h3 class="text-lg font-semibold flex items-center">
+                        <i class="fas fa-list text-blue-600 mr-2"></i>Daftar Siswa - <span id="selectedClass">XII SIJA B</span>
+                    </h3>
+                    <button onclick="printReport()" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg transition">
+                        <i class="fas fa-print mr-2"></i>Cetak Rekap
+                    </button>
+                </div>
+                
+                <div class="overflow-x-auto">
+                    <table class="w-full">
+                        <thead>
+                            <tr class="border-b border-gray-200">
+                                <th class="text-left p-3">1</th>
+                                <th class="text-left p-3">Muhamad Angga</th>
+                                <th class="text-left p-3">12345678</th>
+                                <th class="text-left p-3">Hadir</th>
+                                <th class="text-left p-3">Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="">
+                            <!-- Students will be loaded here -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Quick Stats -->
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                <div class="bg-white rounded-xl p-4 card-shadow text-center">
+                    <div class="text-2xl font-bold text-green-600">37</div>
+                    <div class="text-sm text-gray-600">Hadir</div>
+                </div>
+                <div class="bg-white rounded-xl p-4 card-shadow text-center">
+                    <div class="text-2xl font-bold text-yellow-600">0</div>
+                    <div class="text-sm text-gray-600">Izin</div>
+                </div>
+                <div class="bg-white rounded-xl p-4 card-shadow text-center">
+                    <div class="text-2xl font-bold text-blue-600">2</div>
+                    <div class="text-sm text-gray-600">Sakit</div>
+                </div>
+                <div class="bg-white rounded-xl p-4 card-shadow text-center">
+                    <div class="text-2xl font-bold text-red-600">1</div>
+                    <div class="text-sm text-gray-600">Alpha</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Admin Dashboard -->
+    <div id="adminDashboard" class="hidden min-h-screen bg-gray-50">
+        <!-- Header -->
+        <header class="gradient-bg text-white p-4 shadow-lg">
+            <div class="container mx-auto flex justify-between items-center">
+                <div class="flex items-center space-x-3">
+                    <i class="fas fa-cog text-2xl"></i>
+                    <h1 class="text-xl font-bold">SekolahAbsenKu - Admin</h1>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <span class="text-sm">Halo, <span id="adminName">Muhamad Angga</span></span>
+                    <button onclick="logout()" class="bg-white bg-opacity-20 px-4 py-2 rounded-lg hover:bg-opacity-30 transition">
+                        <i class="fas fa-sign-out-alt"></i>
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <div class="container mx-auto p-4 space-y-6">
+            <!-- Statistics Overview -->
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
+                <div class="bg-white rounded-2xl p-6 card-shadow">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-sm text-gray-600">Total Siswa</p>
+                            <p class="text-2xl font-bold text-blue-600">37</p>
+                        </div>
+                        <div class="bg-blue-100 p-3 rounded-full">
+                            <i class="fas fa-users text-blue-600 text-xl"></i>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="bg-white rounded-2xl p-6 card-shadow">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-sm text-gray-600">Hadir Hari Ini</p>
+                            <p class="text-2xl font-bold text-green-600">37</p>
+                        </div>
+                        <div class="bg-green-100 p-3 rounded-full">
+                            <i class="fas fa-check text-green-600 text-xl"></i>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="bg-white rounded-2xl p-6 card-shadow">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-sm text-gray-600">Tidak Hadir</p>
+                            <p class="text-2xl font-bold text-red-600">3</p>
+                        </div>
+                        <div class="bg-red-100 p-3 rounded-full">
+                            <i class="fas fa-times text-red-600 text-xl"></i>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="bg-white rounded-2xl p-6 card-shadow">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-sm text-gray-600">Persentase</p>
+                            <p class="text-2xl font-bold text-blue-600">97.8%</p>
+                        </div>
+                        <div class="bg-blue-100 p-3 rounded-full">
+                            <i class="fas fa-chart-line text-blue-600 text-xl"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Export Options -->
+            <div class="bg-white rounded-2xl p-6 card-shadow">
+                <h3 class="text-lg font-semibold mb-4 flex items-center">
+                    <i class="fas fa-download text-blue-600 mr-2"></i>Ekspor Data
+                </h3>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <button onclick="exportPDF()" class="flex items-center justify-center p-4 border-2 border-red-200 rounded-xl hover:bg-red-50 transition">
+                        <i class="fas fa-file-pdf text-red-600 text-2xl mr-3"></i>
+                        <div class="text-left">
+                            <p class="font-semibold">Ekspor PDF</p>
+                            <p class="text-sm text-gray-600">Laporan lengkap</p>
+                        </div>
+                    </button>
+                    
+                    <button onclick="exportExcel()" class="flex items-center justify-center p-4 border-2 border-green-200 rounded-xl hover:bg-green-50 transition">
+                        <i class="fas fa-file-excel text-green-600 text-2xl mr-3"></i>
+                        <div class="text-left">
+                            <p class="font-semibold">Ekspor Excel</p>
+                            <p class="text-sm text-gray-600">Data spreadsheet</p>
+                        </div>
+                    </button>
+                    
+                    <button onclick="showVideoTutorial()" class="flex items-center justify-center p-4 border-2 border-blue-200 rounded-xl hover:bg-blue-50 transition">
+                        <i class="fas fa-play-circle text-blue-600 text-2xl mr-3"></i>
+                        <div class="text-left">
+                            <p class="font-semibold">Video Tutorial</p>
+                            <p class="text-sm text-gray-600">Panduan lengkap</p>
+                        </div>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Recent Activity -->
+            <div class="bg-white rounded-2xl p-6 card-shadow">
+                <h3 class="text-lg font-semibold mb-4 flex items-center">
+                    <i class="fas fa-clock text-blue-600 mr-2"></i>Aktivitas Terbaru
+                </h3>
+                <div class="space-y-3">
+                    <div class="flex items-center p-3 bg-gray-50 rounded-lg">
+                        <div class="bg-green-100 p-2 rounded-full mr-3">
+                            <i class="fas fa-check text-green-600"></i>
+                        </div>
+                        <div class="flex-1">
+                            <p class="font-medium">Naufal Ghozi baru masuk</p>
+                            <p class="text-sm text-gray-600">XII SIJA B • 2 menit yang lalu</p>
+                        </div>
+                    </div>
+                    
+                    <div class="flex items-center p-3 bg-gray-50 rounded-lg">
+                        <div class="bg-blue-100 p-2 rounded-full mr-3">
+                            <i class="fas fa-user-edit text-blue-600"></i>
+                        </div>
+                        <div class="flex-1">
+                            <p class="font-medium">Bu Maya mengupdate absensi kelas XII SIJA B</p>
+                            <p class="text-sm text-gray-600">5 menit yang lalu</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Help Modal -->
+    <div id="helpModal" class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50">
+        <div class="bg-white rounded-2xl p-6 max-w-md w-full">
+            <div class="flex justify-between items-center mb-4">
+                <h3 class="text-lg font-semibold">Bantuan & Tutorial</h3>
+                <button onclick="closeHelp()" class="text-gray-400 hover:text-gray-600">
+                    <i class="fas fa-times text-xl"></i>
+                </button>
+            </div>
+            <div class="space-y-4">
+                <div class="p-4 bg-blue-50 rounded-lg">
+                    <h4 class="font-semibold text-blue-800 mb-2">📱 Cara Absen</h4>
+                    <p class="text-sm text-blue-700">Klik tombol "Absen Masuk" saat tiba di sekolah dan "Absen Pulang" saat akan pulang.</p>
+                </div>
+                <div class="p-4 bg-green-50 rounded-lg">
+                    <h4 class="font-semibold text-green-800 mb-2">📅 Melihat Riwayat</h4>
+                    <p class="text-sm text-green-700">Cek kalender dan riwayat absensi untuk melihat kehadiran sebelumnya.</p>
+                </div>
+                <div class="p-4 bg-purple-50 rounded-lg">
+                    <h4 class="font-semibold text-purple-800 mb-2">🎥 Video Tutorial</h4>
+                    <button onclick="showVideoTutorial()" class="text-purple-700 underline text-sm">Tonton video panduan lengkap</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Initialize current time
+        function updateTime() {
+            const now = new Date();
+            const timeString = now.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+            document.getElementById('currentTime').textContent = timeString;
+        }
+        
+        setInterval(updateTime, 1000);
+        updateTime();
+
+        // Login functionality
+        document.getElementById('loginForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const role = document.getElementById('userRole').value;
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+            
+            if (!role || !username || !password) {
+                alert('Mohon lengkapi semua field!');
+                return;
+            }
+            
+            // Hide login page
+            document.getElementById('loginPage').classList.add('hidden');
+            
+            // Show appropriate dashboard
+            if (role === 'siswa') {
+                document.getElementById('studentDashboard').classList.remove('hidden');
+            } else if (role === 'guru') {
+                document.getElementById('teacherDashboard').classList.remove('hidden');
+            } else if (role === 'admin') {
+                document.getElementById('adminDashboard').classList.remove('hidden');
+            }
+        });
+
+        // Student functions
+        function absenMasuk() {
+            const now = new Date();
+            const timeString = now.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+            
+            document.getElementById('todayStatus').innerHTML = `
+                <div class="w-4 h-4 bg-green-500 rounded-full"></div>
+                <span class="text-green-600 font-semibold">Sudah absen masuk - ${timeString}</span>
+            `;
+            
+            alert(`✅ Absen masuk berhasil pada ${timeString}!`);
+        }
+
+        function absenPulang() {
+            const now = new Date();
+            const timeString = now.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+            
+            document.getElementById('currentTimeOut').textContent = timeString;
+            document.getElementById('todayStatus').innerHTML = `
+                <div class="w-4 h-4 bg-blue-500 rounded-full"></div>
+                <span class="text-blue-600 font-semibold">Absen lengkap - Pulang: ${timeString}</span>
+            `;
+            
+            alert(`✅ Absen pulang berhasil pada ${timeString}!`);
+        }
+
+        // Teacher functions
+        function loadStudents() {
+            const classSelect = document.getElementById('classSelect');
+            const selectedClass = classSelect.value;
+            
+            if (!selectedClass) {
+                document.getElementById('studentList').classList.add('hidden');
+                return;
+            }
+            
+            document.getElementById('selectedClass').textContent = selectedClass;
+            document.getElementById('studentList').classList.remove('hidden');
+            
+            // Sample student data
+            const students = [
+                { no: 1, name: 'Ahmad Rizki', nis: '2023001', status: 'hadir' },
+                { no: 2, name: 'Siti Nurhaliza', nis: '2023002', status: 'hadir' },
+                { no: 3, name: 'Budi Santoso', nis: '2023003', status: 'izin' },
+                { no: 4, name: 'Dewi Sartika', nis: '2023004', status: 'hadir' },
+                { no: 5, name: 'Eko Prasetyo', nis: '2023005', status: 'alpha' }
+            ];
+            
+            const tbody = document.getElementById('studentTableBody');
+            tbody.innerHTML = students.map(student => `
+                <tr class="border-b border-gray-100">
+                    <td class="p-3">${student.no}</td>
+                    <td class="p-3 font-medium">${student.name}</td>
+                    <td class="p-3">${student.nis}</td>
+                    <td class="p-3">
+                        <span class="px-3 py-1 rounded-full text-sm ${getStatusClass(student.status)}">
+                            ${getStatusText(student.status)}
+                        </span>
+                    </td>
+                    <td class="p-3">
+                        <select onchange="updateStatus(${student.no}, this.value)" class="p-2 border rounded-lg text-sm">
+                            <option value="hadir" ${student.status === 'hadir' ? 'selected' : ''}>Hadir</option>
+                            <option value="izin" ${student.status === 'izin' ? 'selected' : ''}>Izin</option>
+                            <option value="sakit" ${student.status === 'sakit' ? 'selected' : ''}>Sakit</option>
+                            <option value="alpha" ${student.status === 'alpha' ? 'selected' : ''}>Alpha</option>
+                        </select>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function getStatusClass(status) {
+            const classes = {
+                'hadir': 'bg-green-100 text-green-800',
+                'izin': 'bg-yellow-100 text-yellow-800',
+                'sakit': 'bg-blue-100 text-blue-800',
+                'alpha': 'bg-red-100 text-red-800'
+            };
+            return classes[status] || 'bg-gray-100 text-gray-800';
+        }
+
+        function getStatusText(status) {
+            const texts = {
+                'hadir': 'Hadir',
+                'izin': 'Izin',
+                'sakit': 'Sakit',
+                'alpha': 'Alpha'
+            };
+            return texts[status] || 'Unknown';
+        }
+
+        function updateStatus(studentNo, newStatus) {
+            alert(`Status siswa nomor ${studentNo} berhasil diubah menjadi: ${getStatusText(newStatus)}`);
+        }
+
+        function printReport() {
+            alert('📄 Fitur cetak rekap akan segera tersedia! Data akan diekspor dalam format PDF.');
+        }
+
+        // Admin functions
+        function exportPDF() {
+            alert('📄 Mengekspor data ke PDF... Fitur ini akan mengunduh laporan lengkap kehadiran siswa.');
+        }
+
+        function exportExcel() {
+            alert('📊 Mengekspor data ke Excel... File spreadsheet akan segera diunduh.');
+        }
+
+        function showVideoTutorial() {
+            alert('🎥 Video tutorial akan dibuka di tab baru. Fitur ini menampilkan panduan lengkap penggunaan aplikasi.');
+        }
+
+        // Help functions
+        function showHelp() {
+            document.getElementById('helpModal').classList.remove('hidden');
+        }
+
+        function closeHelp() {
+            document.getElementById('helpModal').classList.add('hidden');
+        }
+
+        // Logout function
+        function logout() {
+            if (confirm('Apakah Anda yakin ingin keluar?')) {
+                // Hide all dashboards
+                document.getElementById('studentDashboard').classList.add('hidden');
+                document.getElementById('teacherDashboard').classList.add('hidden');
+                document.getElementById('adminDashboard').classList.add('hidden');
+                
+                // Show login page
+                document.getElementById('loginPage').classList.remove('hidden');
+                
+                // Reset form
+                document.getElementById('loginForm').reset();
+            }
+        }
+
+        // Add help button click handlers
+        document.addEventListener('DOMContentLoaded', function() {
+            // Add click handlers for help buttons in navigation
+            const helpButtons = document.querySelectorAll('button:contains("Bantuan")');
+            helpButtons.forEach(button => {
+                if (button.textContent.includes('Bantuan')) {
+                    button.addEventListener('click', showHelp);
+                }
+            });
+        });
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'972eabf0b0c4c753',t:'MTc1NTgyNjkyNi4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
